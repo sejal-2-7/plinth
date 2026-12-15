@@ -1,0 +1,6 @@
+{% layout "base" %}
+<h1>There is no page here</h1>
+<p>The address may be old or mistyped. Try <a href="{{ site.url }}">the front page</a>{% if latest %}, or one of these{% end %}.</p>
+{% for post in latest %}
+{% include "card" %}
+{% end %}

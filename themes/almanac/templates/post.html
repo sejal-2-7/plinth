@@ -1,0 +1,21 @@
+{% layout "base" %}
+<article>
+<h1>{{ post.title }}</h1>
+<p class="details"><time datetime="{{ post.date }}">{{ post.date | date }}</time></p>
+<div class="body">
+{{ body }}
+</div>
+{% if post.tags %}
+<p class="details">Filed under{% for tag in post.tags %} <a href="{{ tag.url }}">{{ tag.name }}</a>{% if not loop.last %},{% end %}{% end %}</p>
+{% end %}
+</article>
+{% if newer or older %}
+<nav class="pager" aria-label="More posts">
+{% if older %}
+<a href="{{ older.url }}" rel="prev">{{ older.title }}</a>
+{% end %}
+{% if newer %}
+<a href="{{ newer.url }}" rel="next">{{ newer.title }}</a>
+{% end %}
+</nav>
+{% end %}

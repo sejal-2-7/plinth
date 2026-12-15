@@ -1,0 +1,58 @@
+:root {
+  --ink: #1b2a22;
+  --quiet: #566a5d;
+  --page: #f2f6f1;
+  --line: #c9d6cb;
+  --plum: #7a2359;
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Liberation Serif", serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--page); font: 1.2rem/1.7 var(--serif); display: grid; grid-template-columns: 15rem minmax(0, 37rem); gap: 4rem; padding: 3.5rem 2rem 5rem; justify-content: center; }
+a { color: var(--plum); text-underline-offset: 0.15em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--plum); outline-offset: 3px; }
+img { max-width: 100%; height: auto; display: block; }
+
+header { position: sticky; top: 3.5rem; align-self: start; text-align: right; }
+.name { font-size: 1.5rem; line-height: 1.2; font-weight: 700; color: var(--ink); text-decoration: none; }
+header p { margin: 0.5rem 0 0; font-size: 1rem; line-height: 1.45; color: var(--quiet); }
+header nav { display: grid; gap: 0.35rem; margin-top: 1.75rem; font-size: 1.05rem; }
+header nav a[aria-current] { color: var(--ink); text-decoration: none; }
+
+h1, h2, h3, h4 { line-height: 1.2; text-wrap: balance; }
+h1 { font-size: 2.4rem; font-weight: 600; margin: 0 0 0.6rem; }
+.body h2 { font-size: 1.6rem; margin: 2.5rem 0 0.7rem; }
+.body h3 { font-size: 1.3rem; margin: 2rem 0 0.5rem; }
+.body h4 { font-size: 1.15rem; margin: 1.5rem 0 0.4rem; }
+.body p, .body ul, .body ol { margin: 0 0 1.2rem; }
+.details { color: var(--quiet); font-size: 1.05rem; margin: 0 0 2rem; }
+
+figure { margin: 2rem 0; }
+figcaption { margin-top: 0.5rem; font-size: 1rem; font-style: italic; color: var(--quiet); }
+.quote { margin-inline: 2rem; font-style: italic; }
+.quote blockquote, .quote p { margin: 0; }
+.quote figcaption { font-style: normal; text-align: right; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 30%; }
+code { font: 0.85em var(--mono); }
+pre { border-left: 3px solid var(--line); padding: 0.2rem 0 0.2rem 1.2rem; overflow-x: auto; }
+.button { display: inline-block; border: 2px solid var(--plum); padding: 0.45rem 1.1rem; text-decoration: none; }
+.button:hover { background: var(--plum); color: var(--page); }
+
+.latest { list-style: none; padding: 0; }
+.latest li { margin-bottom: 1rem; }
+.latest time { color: var(--quiet); font-size: 1rem; margin-left: 0.4rem; }
+.latest p { margin: 0; }
+.card { margin: 2.25rem 0; }
+.card h2 { margin: 0; font-size: 1.45rem; font-weight: 600; }
+.card time { color: var(--quiet); font-size: 1rem; }
+.card p { margin: 0.3rem 0 0; }
+.pager { display: flex; justify-content: space-between; gap: 2rem; margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.pager p { margin: 0; color: var(--quiet); }
+.pager a[rel="next"] { margin-left: auto; text-align: right; }
+
+@media (max-width: 56rem) {
+  body { grid-template-columns: minmax(0, 37rem); gap: 2.5rem; padding: 2rem 1.25rem 4rem; }
+  header { position: static; text-align: left; }
+  header nav { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin-top: 1rem; }
+}

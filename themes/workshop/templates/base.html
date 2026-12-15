@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.full_title }}</title>
+{% if page.description %}
+<meta name="description" content="{{ page.description }}">
+{% end %}
+<link rel="canonical" href="{{ page.address }}">
+<link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ site.feed }}">
+<link rel="stylesheet" href="{{ assets }}/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="band">
+<div class="wrap">
+<a class="name" href="{{ site.url }}">{{ site.title }}</a>
+{% if site.menu %}
+<nav aria-label="Main">
+{% for item in site.menu %}
+<a href="{{ item.url }}"{% if item.current %} aria-current="page"{% end %}>{{ item.label }}</a>
+{% end %}
+</nav>
+{% end %}
+</div>
+</header>
+<main id="content" class="wrap">
+{{ content }}
+</main>
+<footer class="wrap">
+<p>{{ site.tagline | default: site.title }}</p>
+<p><a href="{{ site.blog }}">All posts</a> <a href="{{ site.feed }}">RSS feed</a></p>
+</footer>
+</body>
+</html>

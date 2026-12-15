@@ -1,0 +1,18 @@
+{% layout "base" %}
+<h1>{{ page.title }}</h1>
+{% for post in posts %}
+{% include "card" %}
+{% else %}
+<p>Nothing has been posted yet.</p>
+{% end %}
+{% if count != 1 %}
+<nav class="pager" aria-label="Pages of posts">
+{% if newer %}
+<a href="{{ newer }}" rel="prev">Later posts</a>
+{% end %}
+<p>Page {{ number }} of {{ count }}</p>
+{% if older %}
+<a href="{{ older }}" rel="next">Earlier posts</a>
+{% end %}
+</nav>
+{% end %}
