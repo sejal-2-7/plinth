@@ -13,6 +13,7 @@
     "seed": "node bin/plinth.js seed",
     "publish-site": "node bin/plinth.js publish",
     "bench": "node bin/plinth.js bench",
+    "test:browser": "node tools/click-through.js",
     "typecheck": "tsc --noEmit",
     "test": "node --test",
     "check": "npm run typecheck && npm test"
