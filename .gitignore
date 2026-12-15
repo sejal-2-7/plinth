@@ -1,0 +1,11 @@
+node_modules/
+/data/
+/site/
+coverage/
+*.log
+*.tmp
+.env
+.env.*
+.DS_Store
+.vscode/
+.idea/

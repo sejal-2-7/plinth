@@ -1,0 +1,24 @@
+{
+  "name": "plinth",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A block-based content management system that publishes plain, fast HTML files.",
+  "license": "MIT",
+  "author": "Sejal Joshi",
+  "type": "module",
+  "bin": { "plinth": "bin/plinth.js" },
+  "engines": { "node": ">=20.15" },
+  "scripts": {
+    "start": "node bin/plinth.js serve",
+    "seed": "node bin/plinth.js seed",
+    "publish-site": "node bin/plinth.js publish",
+    "bench": "node bin/plinth.js bench",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}
