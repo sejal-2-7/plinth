@@ -8,7 +8,9 @@ A content management system with a block editor. You write pages out of blocks, 
 
 WordPress sites can be slow, because the server builds pages while visitors wait. And parts of its editing are not friendly to use: there are still places where you cannot simply pick something up and drop it where you want it.
 
-Plinth works on both from the other end. Pages are built once, when you press Publish, so there is nothing left to be slow. And the editor is its own small program, made so that moving things around can become the easiest part of it. That part comes first in the [roadmap](ROADMAP.md).
+Plinth works on both from the other end. Pages are built once, when you press Publish, so there is nothing left to be slow. And the editor is its own small program, made so that moving things around can become the easiest part of it.
+
+That raises a harder question, and it is the heart of the [roadmap](ROADMAP.md): when one word changes on a site of thousands of pages, which files have to be made again? Today the answer is "all of them". The next step is a build engine that knows, gives exactly the same bytes as a full build, and can be stopped at any moment without breaking the site.
 
 ## Try it
 
@@ -108,6 +110,7 @@ These are known, and most are in the [roadmap](ROADMAP.md).
 
 - Blocks move with buttons and keys. There is no dragging yet, and no columns.
 - Every publish builds the whole site again: about 1 second for 2,000 posts and 2 seconds for 5,000, on a small two-core machine.
+- If the program is killed in the instant between the two renames that swap the new site in, the `site/` folder is missing until the next publish.
 - Pictures are published at the size they were added.
 - Only the latest saved version of a page is kept. Deleted pages go to `data/trash/`, and for now you bring one back by moving its file to `data/entries/` and starting again.
 - One selection cannot cover two blocks.

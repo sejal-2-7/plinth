@@ -1,17 +1,84 @@
 # Roadmap
 
-The goal is a CMS that is pleasant to edit with and instant to visit: you move things by picking them up, publishing takes no time you can feel, and visitors never wait for a server.
+The heart of this project is a build engine: a small system of its own that remembers what every result was made from, works out the least it has to do after a change, and can be stopped at any moment without harm. Plinth, the CMS around it, is its first real user.
 
-Each session below is one finished piece of work of three hours or more, with a bar that can be checked. Sessions 1 to 4 add up to **at least 12.5 hours**.
+Each session below is one finished piece of work of three hours or more, with a bar that can be checked. Sessions 1 and 2 are the engine, **8 to 9 hours**. Sessions 1 to 4 add up to **at least 14.5 hours**.
 
-| | Session | Time | Why now |
+| | Session | Time | What it gives |
 | --- | --- | --- | --- |
-| 1 | Pick up and drop anything, with columns | 3.5–4.5 h | The biggest annoyance in other editors |
-| 2 | Publish only what changed | 3–4 h | Speed for the person writing |
-| 3 | Fast pages for visitors, measured | 3–4 h | Speed for everyone else |
-| 4 | Never lose a version | 3–4 h | Makes it safe to try things |
+| 1 | An engine that knows what depends on what | 4–4.5 h | After a change, only the affected files are made again |
+| 2 | Publishing that can be killed at any moment | 4–4.5 h | Always the old site or the new one, never a mixture |
+| 3 | Explain it, and make it large | 3–4 h | The reason for every rebuild, at 50,000 posts |
+| 4 | Pick up and drop anything, with columns | 3.5–4.5 h | A nested editor, with a preview driven by the engine |
 
-## Session 1: pick up and drop anything, with columns
+## Where it stands today
+
+`planSite` is a pure function from content to addresses, but it is one big step: any change means printing all of it again. On a made-up site of 5,000 posts, which is 6,507 files, this is how many files really come out different after one edit. Five posts were tried for each kind.
+
+| One edit | Files that change |
+| --- | --- |
+| A word near the end of a post | 1 |
+| A word in the first paragraph, which is also the summary in lists | 4 to 6 |
+| The title | 6 to 8 |
+| The date, or taking the post off the site | 10 to 571, because the lists after it all shift |
+
+A full publish takes about 2 seconds whichever it was. The difficulty is that no fixed rule gives the right answer: one word can matter to one file or to six, and it depends on what each page happened to read.
+
+Publishing also has a gap. The new folder is swapped in with two renames. If the program dies between them, there is no site at all until someone publishes again.
+
+## Session 1: an engine that knows what depends on what
+
+It lives in `src/engine/` and knows nothing about pages or posts. It is given inputs and named functions, and it records what each function reads while it runs.
+
+| Part | Time |
+| --- | --- |
+| The core: record reads as they happen, including reads that found nothing; run again only what is out of date; stop early when a result comes out the same; report a loop instead of hanging | 1.25–1.5 h |
+| Split `planSite` into small steps on top of it: bodies, summaries, sorted lists, tags, neighbours, menu, feed, links | 1.25 h |
+| Keep the record on disk, so that a restart does not mean starting over; drop what nothing uses any more; start clean if the format or the code has changed | 0.75 h |
+| Tests, the bench and a review of the whole session | 0.75–1 h |
+
+**Done when**
+- After each of 10,000 random changes (edits, new addresses, tags, dates, deletions, menu, settings, templates), the result is byte for byte the same as building everything from nothing.
+- A word changed near the end of a post prints exactly one page, and no body edit prints a page that comes out the same.
+- With 5,000 posts, a typo is published in under 150 ms in a running editor.
+- The engine passes the same kind of test on random graphs that have nothing to do with websites.
+- Making the engine forget one kind of read on purpose makes the tests fail.
+
+**See it:** change one word, and read which files were made again.
+
+## Session 2: publishing that can be killed at any moment
+
+| Part | Time |
+| --- | --- |
+| Store printed files by a hash of their contents, and describe each version of the site in one small list of addresses | 1–1.25 h |
+| Switch versions by replacing one pointer file. The plain `site/` folder for ordinary hosts follows from a journal, and is finished or undone at the next start | 1.25 h |
+| A test file system that can fail or stop at any single write, flush or rename, and a second test that kills the real program | 1–1.25 h |
+| Notice and repair files that someone changed by hand; go back to an earlier version; clear out old ones; tests and a review | 0.75 h |
+
+**Done when**
+- Stopping at every single write step in turn, and killing the real program at 1,000 random moments, always ends after a restart in exactly the old site or exactly the new one.
+- The built-in site server never serves a mixture, even before the repair.
+- A full disk in the middle leaves the old site working, with a clear message.
+- Going back to the version before takes under a second with 5,000 posts.
+
+**See it:** kill the program during a publish, again and again, while a second window keeps checking the site.
+
+## Session 3: explain it, and make it large
+
+| Part | Time |
+| --- | --- |
+| `plinth why <address>` and a screen in the editor: the chain from the change to the page, step by step | 1–1.25 h |
+| 50,000 posts: measure time and memory, then fix what is slow; print on several cores when everything must change, as with a new theme | 1.25–1.5 h |
+| Publish while someone keeps typing, and rebuild when a theme file changes; tests and a review | 0.75–1.25 h |
+
+**Done when**
+- Every reason shown is true: undoing the named change brings back the earlier file exactly.
+- With 50,000 posts, a typo is published in under 300 ms.
+- A change of theme is at least twice as fast on four cores as on one, with the same bytes.
+
+**See it:** change a date on the large site and follow why page 200 of the blog was made again.
+
+## Session 4: pick up and drop anything, with columns
 
 Today a page is a flat list, and blocks move one step at a time with buttons.
 
@@ -27,28 +94,33 @@ Today a page is a flat list, and blocks move one step at a time with buttons.
 - The browser test drags with a real mouse: reorder, into a column, out of a column, side by side to make columns, and cancel.
 - Dragging on a page of 500 blocks stays above 50 frames a second, measured in the browser.
 - Every drag can also be done with the keyboard alone.
+- What is typed shows in the preview within 100 ms, on a site with 5,000 posts.
 
 **See it:** build the Spoke Shed front page with three columns, using only the mouse.
 
-## Session 2: publish only what changed
+## After that
 
-Today one corrected typo rebuilds every page. But one post also shows up in other places: the lists, its tags, the feed, the posts next to it, every "latest posts" block, and every page that links to it. The work is finding exactly those.
+In no fixed order. Each is a session of its own or more. The first two are planned in detail at the end.
 
-| Part | Time |
-| --- | --- |
-| While a page is printed, record everything it read: entries, fields, lists, templates, pictures | 1–1.25 h |
-| After a change, work out which pages are out of date, print those, and leave files alone when the result is the same | 1–1.25 h |
-| Survive a crash halfway, a theme change, and a `site/` folder that someone edited | 0.5–0.75 h |
-| A report of what was rebuilt and why; the bench; tests and a review | 0.5–0.75 h |
+5. **Fast pages for visitors, measured** (3–4 h).
+6. **Never lose a version** (3–4 h).
+7. **Bring in a WordPress site.** Read a WordPress export file: posts, pages, tags, pictures, and the markup of its block editor. Anything that cannot be turned into a block is reported, not dropped. Checked with made-up export files.
+8. **Design without code.** Change a theme's colours, type and spacing with live preview, edit templates in the browser with mistakes shown in place, and keep the contrast readable.
+9. **Your own content types.** Events, recipes, team members: define the fields, get a form to edit them, and lists that filter and sort.
+10. **Search without a server.** An index built while publishing and split into small pieces, so searching 5,000 posts downloads only what one search needs.
+11. **Plugins.** New blocks and publishing steps from a folder, with a clear list of what each may do, running apart from the rest so that a broken one cannot take the editor down.
+12. **Writing together.** Accounts and roles on your own server, drafts that wait for review, and two people in one page at once.
+13. **Select across blocks.** One selection over many blocks, and pasting from documents and web pages with the formatting kept.
+14. **More than one language.** Translations that know when the original has changed, with addresses and menus for each language.
 
-**Done when**
-- For thousands of random changes in a row, the result is byte for byte the same as building everything from nothing.
-- With 5,000 posts, fixing one typo publishes in under 150 ms. Today it takes about 2 seconds.
-- Stopping the program at random moments never leaves a broken site.
+## How each session runs
 
-**See it:** change one title on the large site and read the list of pages it touched, with the reason for each.
+1. Start by using the last session's result for a few minutes, and fix what feels wrong.
+2. Agree on the shape of the data and the bar before writing code.
+3. Build in the order of the table, with a commit for each part.
+4. Finish with `npm run check`, `npm run test:browser` and the "See it" line, done by hand.
 
-## Session 3: fast pages for visitors, measured
+## In detail: fast pages for visitors, measured
 
 A static page can still be slow if it sends a 4 MB photo to a phone.
 
@@ -66,7 +138,7 @@ A static page can still be slow if it sends a 4 MB photo to a phone.
 
 **See it:** the same post measured before and after, side by side.
 
-## Session 4: never lose a version
+## In detail: never lose a version
 
 Today saving replaces the last version for good.
 
@@ -82,23 +154,3 @@ Today saving replaces the last version for good.
 - A moved paragraph shows as moved, not as deleted and added.
 
 **See it:** step through the history of a page and watch the differences in place.
-
-## After that
-
-In no fixed order. Each is a session of its own or more.
-
-5. **Bring in a WordPress site.** Read a WordPress export file: posts, pages, tags, pictures, and the markup of its block editor. Anything that cannot be turned into a block is reported, not dropped. Checked with made-up export files.
-6. **Design without code.** Change a theme's colours, type and spacing with live preview, edit templates in the browser with mistakes shown in place, and keep the contrast readable.
-7. **Your own content types.** Events, recipes, team members: define the fields, get a form to edit them, and lists that filter and sort.
-8. **Search without a server.** An index built while publishing and split into small pieces, so searching 5,000 posts downloads only what one search needs.
-9. **Plugins.** New blocks and publishing steps from a folder, with a clear list of what each may do, running apart from the rest so that a broken one cannot take the editor down.
-10. **Writing together.** Accounts and roles on your own server, drafts that wait for review, and two people in one page at once.
-11. **Select across blocks.** One selection over many blocks, and pasting from documents and web pages with the formatting kept.
-12. **More than one language.** Translations that know when the original has changed, with addresses and menus for each language.
-
-## How each session runs
-
-1. Start by using the last session's result for a few minutes, and fix what feels wrong.
-2. Agree on the shape of the data and the bar before writing code.
-3. Build in the order of the table, with a commit for each part.
-4. Finish with `npm run check`, `npm run test:browser` and the "See it" line, done by hand.
